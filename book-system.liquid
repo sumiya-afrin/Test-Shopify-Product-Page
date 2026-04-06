@@ -1,0 +1,693 @@
+{% comment %}
+  Section: Book System / "Inside The System That Changes Everything"
+  Customizable via Schema: text, fonts, colors, backgrounds, widths, blocks
+{% endcomment %}
+
+<section
+  class="book-system-section"
+  id="book-system-{{ section.id }}"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.section_padding_top }}px;
+    padding-bottom: {{ section.settings.section_padding_bottom }}px;
+  "
+>
+  <div
+    class="book-system__container"
+    style="max-width: {{ section.settings.section_width }}px; margin: 0 auto; padding: 0 40px;"
+  >
+    <div class="book-system__inner">
+
+      {%- comment -%} LEFT COLUMN {%- endcomment -%}
+      <div class="book-system__left">
+
+        {%- if section.settings.heading != blank -%}
+          <h2
+            class="book-system__heading"
+            style="
+              color: {{ section.settings.heading_color }};
+              font-size: {{ section.settings.heading_font_size }}px;
+              font-family: {{ section.settings.heading_font }};
+              font-weight: {{ section.settings.heading_font_weight }};
+              line-height: 1.15;
+              margin-bottom: {{ section.settings.heading_margin_bottom }}px;
+            "
+          >
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.image != blank -%}
+          <div class="book-system__image-wrap" style="border-radius: {{ section.settings.image_border_radius }}px; overflow: hidden;">
+            <img
+              src="{{ section.settings.image | img_url: '600x' }}"
+              alt="{{ section.settings.image.alt | escape }}"
+              loading="lazy"
+              style="width: 100%; display: block;"
+            >
+          </div>
+        {%- else -%}
+          <div
+            class="book-system__image-placeholder"
+            style="
+              width: 100%;
+              aspect-ratio: 4/3;
+              background: #1a1f3a;
+              border-radius: {{ section.settings.image_border_radius }}px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: #555;
+              font-size: 14px;
+            "
+          >
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          </div>
+        {%- endif -%}
+
+      </div>
+
+      {%- comment -%} RIGHT COLUMN {%- endcomment -%}
+      <div class="book-system__right">
+
+        {%- if section.settings.description != blank -%}
+          <p
+            class="book-system__description"
+            style="
+              color: {{ section.settings.description_color }};
+              font-size: {{ section.settings.description_font_size }}px;
+              font-family: {{ section.settings.body_font }};
+              line-height: 1.7;
+              margin-bottom: {{ section.settings.description_margin_bottom }}px;
+            "
+          >
+            {{ section.settings.description }}
+          </p>
+        {%- endif -%}
+
+        {%- comment -%} BLOCKS (Parts / Accordions) {%- endcomment -%}
+        {%- if section.blocks.size > 0 -%}
+          <div class="book-system__blocks">
+            {%- for block in section.blocks -%}
+              {%- case block.type -%}
+
+                {%- when 'part_card' -%}
+                  <div
+                    class="book-system__card {% if block.settings.expanded %}is-open{% endif %}"
+                    {{ block.shopify_attributes }}
+                    style="
+                      background-color: {{ block.settings.card_bg | default: section.settings.card_bg }};
+                      border-color: {{ block.settings.card_border_color | default: section.settings.card_border_color }};
+                      border-radius: {{ section.settings.card_border_radius }}px;
+                    "
+                  >
+                    <button
+                      class="book-system__card-header"
+                      onclick="toggleBookCard(this)"
+                      style="color: {{ block.settings.title_color | default: section.settings.card_title_color }}; font-family: {{ section.settings.heading_font }}; font-size: {{ block.settings.title_font_size | default: section.settings.card_title_font_size }}px;"
+                      aria-expanded="{{ block.settings.expanded }}"
+                    >
+                      <span class="book-system__card-title">
+                        {%- if block.settings.part_label != blank -%}
+                          <span class="book-system__part-label">{{ block.settings.part_label }}</span>
+                        {%- endif -%}
+                        {{ block.settings.title }}
+                      </span>
+                      <span class="book-system__card-icon">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                          <path d="M2 5L7 10L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                    </button>
+
+                    {%- if block.settings.content != blank -%}
+                      <div
+                        class="book-system__card-body"
+                        style="
+                          color: {{ block.settings.content_color | default: section.settings.card_content_color }};
+                          font-family: {{ section.settings.body_font }};
+                          font-size: {{ block.settings.content_font_size | default: section.settings.card_content_font_size }}px;
+                          line-height: 1.7;
+                        "
+                      >
+                        <div class="book-system__card-body-inner">
+                          {{ block.settings.content }}
+                        </div>
+                      </div>
+                    {%- endif -%}
+
+                    {%- if block.settings.accent_line -%}
+                      <div
+                        class="book-system__accent-line"
+                        style="background: {{ block.settings.accent_color | default: section.settings.accent_color }};"
+                      ></div>
+                    {%- endif -%}
+                  </div>
+
+              {%- endcase -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+{%- comment -%} ======= CSS ======= {%- endcomment -%}
+<style>
+  #book-system-{{ section.id }} .book-system__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: {{ section.settings.column_gap }}px;
+    align-items: start;
+  }
+
+  #book-system-{{ section.id }} .book-system__left {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #book-system-{{ section.id }} .book-system__right {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Card styles */
+  #book-system-{{ section.id }} .book-system__card {
+    border: 1px solid;
+    margin-bottom: {{ section.settings.card_gap }}px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  #book-system-{{ section.id }} .book-system__card-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: {{ section.settings.card_padding }}px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    text-align: left;
+    gap: 12px;
+    transition: opacity 0.2s ease;
+  }
+
+  #book-system-{{ section.id }} .book-system__card-header:hover {
+    opacity: 0.8;
+  }
+
+  #book-system-{{ section.id }} .book-system__card-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #book-system-{{ section.id }} .book-system__part-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    display: block;
+  }
+
+  #book-system-{{ section.id }} .book-system__card-icon {
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+    color: {{ section.settings.accent_color }};
+  }
+
+  #book-system-{{ section.id }} .book-system__card.is-open .book-system__card-icon {
+    transform: rotate(180deg);
+  }
+
+  #book-system-{{ section.id }} .book-system__card-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 {{ section.settings.card_padding }}px;
+  }
+
+  #book-system-{{ section.id }} .book-system__card.is-open .book-system__card-body {
+    max-height: 600px;
+    padding: 0 {{ section.settings.card_padding }}px {{ section.settings.card_padding }}px;
+  }
+
+  #book-system-{{ section.id }} .book-system__card-body-inner {
+    padding-top: 4px;
+  }
+
+  #book-system-{{ section.id }} .book-system__accent-line {
+    height: 2px;
+    width: 0;
+    transition: width 0.4s ease 0.1s;
+  }
+
+  #book-system-{{ section.id }} .book-system__card.is-open .book-system__accent-line {
+    width: 100%;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    #book-system-{{ section.id }} .book-system__inner {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    #book-system-{{ section.id }} .book-system__container {
+      padding: 0 20px !important;
+    }
+  }
+</style>
+
+
+{%- comment -%} ======= JS ======= {%- endcomment -%}
+<script>
+  function toggleBookCard(btn) {
+    var card = btn.closest('.book-system__card');
+    var isOpen = card.classList.contains('is-open');
+    // Close all cards in same section
+    var sectionEl = card.closest('.book-system__blocks');
+    sectionEl.querySelectorAll('.book-system__card').forEach(function(c) {
+      c.classList.remove('is-open');
+      c.querySelector('.book-system__card-header').setAttribute('aria-expanded', 'false');
+    });
+    // Open clicked if was closed
+    if (!isOpen) {
+      card.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+</script>
+
+
+{%- comment -%} ======= SCHEMA ======= {%- endcomment -%}
+{% schema %}
+{
+  "name": "Book System Section",
+  "tag": "section",
+  "class": "book-system-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "🎨 Section Layout"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "default": "#0a0a0a"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "min": 800,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Section Max Width",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 20,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 20,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap Between Columns",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "✏️ Left Column — Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading Text",
+      "default": "Inside The System That Changes Everything"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "min": 18,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "Heading Font Family",
+      "default": "inherit",
+      "options": [
+        { "value": "inherit", "label": "Theme Default" },
+        { "value": "'Georgia', serif", "label": "Georgia (Serif)" },
+        { "value": "'Playfair Display', serif", "label": "Playfair Display" },
+        { "value": "'Montserrat', sans-serif", "label": "Montserrat" },
+        { "value": "'Raleway', sans-serif", "label": "Raleway" },
+        { "value": "'Oswald', sans-serif", "label": "Oswald" },
+        { "value": "'Lora', serif", "label": "Lora" },
+        { "value": "monospace", "label": "Monospace" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_font_weight",
+      "label": "Heading Font Weight",
+      "default": "700",
+      "options": [
+        { "value": "300", "label": "Light (300)" },
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra Bold (800)" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom",
+      "min": 8,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading Margin Bottom",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "🖼️ Left Column — Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Book / Product Image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Image Border Radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "📝 Right Column — Description"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description Text",
+      "default": "Most people will never read a book like this. 30 chapters. Three parts that build on each other. A complete system that takes you from where you are to attracting a life that feels almost too good to be true, except it won't be."
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description Text Color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "range",
+      "id": "description_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Font Size",
+      "default": 15
+    },
+    {
+      "type": "select",
+      "id": "body_font",
+      "label": "Body Font Family",
+      "default": "inherit",
+      "options": [
+        { "value": "inherit", "label": "Theme Default" },
+        { "value": "'Georgia', serif", "label": "Georgia (Serif)" },
+        { "value": "'Lora', serif", "label": "Lora" },
+        { "value": "'Open Sans', sans-serif", "label": "Open Sans" },
+        { "value": "'Raleway', sans-serif", "label": "Raleway" },
+        { "value": "'Source Serif Pro', serif", "label": "Source Serif Pro" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "description_margin_bottom",
+      "min": 8,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Description Margin Bottom",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "🃏 Cards (Part Blocks) — Global Defaults"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card Border Color",
+      "default": "#2a2a2a"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Border Radius",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "card_title_color",
+      "label": "Card Title Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_title_font_size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "label": "Card Title Font Size",
+      "default": 17
+    },
+    {
+      "type": "color",
+      "id": "card_content_color",
+      "label": "Card Content Text Color",
+      "default": "#aaaaaa"
+    },
+    {
+      "type": "range",
+      "id": "card_content_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Card Content Font Size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Inner Padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap Between Cards",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent / Highlight Color",
+      "default": "#4a6cf7"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "part_card",
+      "name": "Part Card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Card Content"
+        },
+        {
+          "type": "text",
+          "id": "part_label",
+          "label": "Part Label (e.g. PART I)",
+          "default": "PART I"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card Title",
+          "default": "The Energetic Foundations of Attraction"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Card Body Content",
+          "default": "<p>Before techniques, before practices, before anything, there is a frequency. Your baseline. The signal you are broadcasting every single day without realizing it.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "expanded",
+          "label": "Expanded by default",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "accent_line",
+          "label": "Show accent line when open",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Card Overrides (optional)"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Override: Card Background"
+        },
+        {
+          "type": "color",
+          "id": "card_border_color",
+          "label": "Override: Card Border Color"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Override: Title Color"
+        },
+        {
+          "type": "range",
+          "id": "title_font_size",
+          "min": 12,
+          "max": 28,
+          "step": 1,
+          "unit": "px",
+          "label": "Override: Title Font Size",
+          "default": 17
+        },
+        {
+          "type": "color",
+          "id": "content_color",
+          "label": "Override: Content Text Color"
+        },
+        {
+          "type": "range",
+          "id": "content_font_size",
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "label": "Override: Content Font Size",
+          "default": 14
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Override: Accent Line Color"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Book System Section",
+      "blocks": [
+        {
+          "type": "part_card",
+          "settings": {
+            "part_label": "PART I",
+            "title": "The Energetic Foundations of Attraction",
+            "content": "<p>Before techniques, before practices, before anything, there is a frequency. Your baseline. The signal you are broadcasting every single day without realizing it. Part I strips away everything surface-level and rebuilds your energetic foundation from the ground up. From finding your inner North Star to clearing the hidden energy blocks most people carry their entire lives, this is where real attraction starts.</p>",
+            "expanded": true,
+            "accent_line": true
+          }
+        },
+        {
+          "type": "part_card",
+          "settings": {
+            "part_label": "PART II",
+            "title": "Your Belief System as the Key to Attraction",
+            "content": "<p>What you believe about yourself and the world shapes every outcome you experience. Part II dives deep into dismantling the invisible ceiling holding you back and replacing it with beliefs that work for you — not against you.</p>",
+            "expanded": false,
+            "accent_line": true
+          }
+        },
+        {
+          "type": "part_card",
+          "settings": {
+            "part_label": "PART III",
+            "title": "Attraction at Its Highest Level",
+            "content": "<p>This is where everything integrates. You've built the foundation, rewired the beliefs — now you operate from a completely different frequency. Part III shows you how to sustain, amplify, and direct your attraction power with precision.</p>",
+            "expanded": false,
+            "accent_line": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

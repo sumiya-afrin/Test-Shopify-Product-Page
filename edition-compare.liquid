@@ -1,0 +1,231 @@
+<section class="edition-compare">
+  <div class="container">
+    
+    <div class="compare-grid">
+
+      <!-- LEFT CARD -->
+      <div class="compare-card">
+        <img src="{{ section.settings.left_image | img_url: '800x' }}" alt="Classic Edition">
+
+        <div class="compare-content">
+          <span class="tag">CLASSIC</span>
+          <h2>{{ section.settings.left_title }}</h2>
+          <p class="subtitle">{{ section.settings.left_sub }}</p>
+
+          <ul>
+            {% for block in section.blocks %}
+              {% if block.type == 'left' %}
+                <li>✔ {{ block.settings.text }}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+
+          <a href="{{ section.settings.left_link }}" class="btn">
+            {{ section.settings.left_btn }}
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT CARD -->
+      <div class="compare-card dark">
+        <img src="{{ section.settings.right_image | img_url: '800x' }}" alt="Cinematic Edition">
+
+        <div class="compare-content">
+          <span class="tag">CINEMATIC</span>
+          <h2>{{ section.settings.right_title }}</h2>
+          <p class="subtitle">{{ section.settings.right_sub }}</p>
+
+          <ul>
+            {% for block in section.blocks %}
+              {% if block.type == 'right' %}
+                <li>✔ {{ block.settings.text }}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+
+          <a href="{{ section.settings.right_link }}" class="btn">
+            {{ section.settings.right_btn }}
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<style>
+.edition-compare {
+  background-image: url(https://cdn.shopify.com/s/files/1/0802/1118/1781/files/sky-bg.gif?v=1775452142) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  padding:80px 20px;
+}
+
+.compare-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:30px;
+  max-width:1200px;
+  margin:auto;
+}
+
+.compare-card {
+    background: rgba(49, 49, 49, 0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius:16px;
+  overflow:hidden;
+  color:#fff;
+}
+
+.compare-card.dark {
+  background:#070707;
+}
+
+.compare-card img {
+  width:100%;
+  display:block;
+}
+
+.compare-content {
+  padding:24px;
+}
+
+.tag {
+  font-size:12px;
+  letter-spacing:2px;
+  color:#4da3ff;
+}
+
+h2 {
+  margin:10px 0;
+}
+
+.subtitle {
+  color:#aaa;
+  margin-bottom:20px;
+}
+
+ul {
+  list-style:none;
+  padding:0;
+  margin-bottom:20px;
+}
+
+ul li {
+  margin-bottom:10px;
+}
+
+.btn {
+  display:inline-block;
+  background:#2da7df;
+  color:#fff;
+  padding:14px 20px;
+  border-radius:30px;
+  text-decoration:none;
+}
+
+@media(max-width:768px){
+  .compare-grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Edition Compare",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "left_image",
+      "label": "Left Image"
+    },
+    {
+      "type": "text",
+      "id": "left_title",
+      "default": "Classic Edition",
+      "label": "Left Title"
+    },
+    {
+      "type": "text",
+      "id": "left_sub",
+      "default": "Clean, professional, timeless",
+      "label": "Left Subtitle"
+    },
+    {
+      "type": "text",
+      "id": "left_btn",
+      "default": "CHOOSE CLASSIC EDITION →",
+      "label": "Left Button"
+    },
+    {
+      "type": "url",
+      "id": "left_link",
+      "label": "Left Link"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "right_image",
+      "label": "Right Image"
+    },
+    {
+      "type": "text",
+      "id": "right_title",
+      "default": "Cinematic Edition",
+      "label": "Right Title"
+    },
+    {
+      "type": "text",
+      "id": "right_sub",
+      "default": "Dark, immersive, bold",
+      "label": "Right Subtitle"
+    },
+    {
+      "type": "text",
+      "id": "right_btn",
+      "default": "CHOOSE CINEMATIC EDITION →",
+      "label": "Right Button"
+    },
+    {
+      "type": "url",
+      "id": "right_link",
+      "label": "Right Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "left",
+      "name": "Left Feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "type": "right",
+      "name": "Right Feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets":[
+    {
+      "name":"Edition Compare"
+    }
+  ]
+}
+{% endschema %}
